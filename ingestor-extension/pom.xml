@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>io.flowcatalyst.ingestor</groupId>
+    <artifactId>ingestor-parent</artifactId>
+    <version>${revision}</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+  <artifactId>ingestor-extension</artifactId>
+  <!-- The API's version, not the runtime's: see the parent's ingestor-api.version. -->
+  <version>${ingestor-api.version}</version>
+  <name>ingestor-extension</name>
+  <description>What an extension implements to add a kind of source to the ingestor runtime: its endpoint, a polled-source base, and what the runtime gives it.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.flowcatalyst.ingestor</groupId>
+      <artifactId>ingestor-contract</artifactId>
+    </dependency>
+    <!-- An extension builds a Camel endpoint; camel-support has the base classes for one. -->
+    <dependency>
+      <groupId>org.apache.camel</groupId>
+      <artifactId>camel-support</artifactId>
+    </dependency>
+    <!-- The runtime's HTTP clients (ServiceClients), which an extension registers its own with, and
+         the client's failures, which tell a refused login (PolledSource). -->
+    <dependency>
+      <groupId>io.flowcatalyst.framework</groupId>
+      <artifactId>framework-http</artifactId>
+    </dependency>
+    <!-- Secret: a resolved secret, which never prints its value. -->
+    <dependency>
+      <groupId>io.flowcatalyst.framework</groupId>
+      <artifactId>framework-core</artifactId>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <!-- The installed POM carries the version itself (1.0.0), not ${ingestor-api.version}, which the
+           parent's flatten mode (CI-friendly properties only) would leave as it is. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>flatten-maven-plugin</artifactId>
+        <configuration>
+          <pomElements>
+            <version>resolve</version>
+          </pomElements>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
